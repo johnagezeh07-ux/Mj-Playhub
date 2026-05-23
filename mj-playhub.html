@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MJ PlayHub — Android & PC Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050508;--deep:#07090f;--surface:#0d1220;--card:#101828;--border:#1a2540;
+  --cyan:#00e5ff;--cyan2:#00b8d4;--purple:#7b2ff7;--purple2:#a855f7;
+  --green:#00ff88;--orange:#ff6b35;--red:#ff3366;--gold:#ffd700;
+  --white:#e8f4ff;--muted:#4a6080;--text:#8faac8;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;font-weight:400;letter-spacing:0.03em;overflow-x:hidden;cursor:none;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,229,255,0.008) 3px,rgba(0,229,255,0.008) 4px);pointer-events:none;z-index:9000;}
+#cur{width:10px;height:10px;background:var(--cyan);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:99999;mix-blend-mode:screen;box-shadow:0 0 14px var(--cyan);transition:transform 0.1s;}
+#cur-ring{width:34px;height:34px;border:1px solid rgba(0,229,255,0.6);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:99998;transition:transform 0.32s cubic-bezier(.25,.46,.45,.94);}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:600;height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:rgba(5,5,8,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.logo{font-family:'Orbitron',monospace;font-size:17px;font-weight:900;color:var(--white);text-decoration:none;display:flex;align-items:center;gap:10px;}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--cyan),var(--purple));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo .mj{color:var(--cyan);}
+.nav-links{display:flex;gap:28px;list-style:none;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;transition:color 0.2s;cursor:none;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;background:var(--cyan);transform:scaleX(0);transition:transform 0.2s;}
+.nav-links a:hover{color:var(--cyan);}
+.nav-links a:hover::after{transform:scaleX(1);}
+.nav-right{display:flex;align-items:center;gap:14px;}
+.nav-search{background:var(--surface);border:1px solid var(--border);padding:7px 14px;display:flex;align-items:center;gap:8px;border-radius:3px;}
+.nav-search input{background:none;border:none;outline:none;color:var(--white);font-family:'Rajdhani',sans-serif;font-size:13px;width:130px;cursor:none;}
+.nav-search input::placeholder{color:var(--muted);}
+.nav-cart{background:linear-gradient(135deg,var(--cyan),var(--purple));padding:8px 18px;border-radius:3px;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--bg);cursor:none;display:flex;align-items:center;gap:8px;transition:opacity 0.2s;border:none;}
+.nav-cart:hover{opacity:0.85;}
+.cart-badge{background:var(--bg);color:var(--cyan);width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:80px 40px 60px;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 20% 50%,rgba(0,229,255,0.07),transparent 60%),radial-gradient(ellipse 50% 60% at 80% 30%,rgba(123,47,247,0.09),transparent 55%),radial-gradient(ellipse 40% 50% at 60% 80%,rgba(0,255,136,0.04),transparent 50%),var(--deep);}
+.hex-grid{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Cpath d='M30 2L58 18L58 50L30 66L2 50L2 18Z' fill='none' stroke='rgba(0,229,255,0.035)' stroke-width='1'/%3E%3C/svg%3E");background-size:60px 104px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent);}
+.hero-content{position:relative;z-index:2;max-width:660px;}
+.hero-badge{display:inline-flex;align-items:center;gap:10px;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.25);padding:8px 18px;border-radius:2px;margin-bottom:28px;font-size:11px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--cyan);animation:fadeUp 0.8s forwards;opacity:0;}
+.badge-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.15;}}
+.hero-title{font-family:'Orbitron',monospace;font-size:clamp(38px,6vw,80px);font-weight:900;line-height:1;color:var(--white);margin-bottom:8px;animation:fadeUp 0.8s 0.1s forwards;opacity:0;}
+.hero-title .acc{background:linear-gradient(90deg,var(--cyan),var(--purple2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-family:'Orbitron',monospace;font-size:clamp(12px,1.8vw,17px);font-weight:400;color:var(--muted);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:24px;animation:fadeUp 0.8s 0.2s forwards;opacity:0;}
+.hero-desc{font-size:15px;line-height:1.8;color:var(--text);max-width:500px;margin-bottom:40px;animation:fadeUp 0.8s 0.3s forwards;opacity:0;}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp 0.8s 0.4s forwards;opacity:0;}
+.btn-cyan{background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:var(--bg);padding:13px 34px;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;text-decoration:none;border:none;cursor:none;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 0 20px rgba(0,229,255,0.3);clip-path:polygon(8px 0%,100% 0%,100% calc(100% - 8px),calc(100% - 8px) 100%,0% 100%,0% 8px);}
+.btn-cyan:hover{transform:translateY(-2px);box-shadow:0 0 32px rgba(0,229,255,0.5);}
+.btn-outline{background:transparent;color:var(--cyan);padding:12px 34px;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;text-decoration:none;border:1px solid var(--cyan);cursor:none;transition:background 0.2s;clip-path:polygon(8px 0%,100% 0%,100% calc(100% - 8px),calc(100% - 8px) 100%,0% 100%,0% 8px);}
+.btn-outline:hover{background:rgba(0,229,255,0.1);}
+.hero-stats{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:18px;animation:fadeIn 1s 0.5s forwards;opacity:0;}
+.stat-box{background:var(--surface);border:1px solid var(--border);padding:18px 24px;min-width:150px;border-left:3px solid var(--cyan);position:relative;overflow:hidden;}
+.stat-box::before{content:'';position:absolute;top:0;right:0;width:40px;height:40px;background:radial-gradient(var(--cyan),transparent 70%);opacity:0.08;}
+.stat-num{font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:var(--white);line-height:1;}
+.stat-num span{color:var(--cyan);}
+.stat-label{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+
+/* MARQUEE */
+.marquee-wrap{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface);overflow:hidden;}
+.marquee-track{display:flex;white-space:nowrap;animation:marquee 35s linear infinite;}
+.marquee-item{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--border);padding:13px 40px;}
+.marquee-item .dot{color:var(--cyan);margin:0 14px;}
+
+/* SECTION */
+.section{padding:90px 40px;}
+.sec-label{font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:0.35em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.sec-label::before{content:'//';color:var(--purple);}
+.sec-title{font-family:'Orbitron',monospace;font-size:clamp(24px,3vw,40px);font-weight:900;color:var(--white);margin-bottom:48px;line-height:1.1;}
+.sec-title .hl{color:var(--cyan);}
+
+/* FILTER BAR */
+.filter-wrap{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:36px;align-items:center;}
+.filter-btn{padding:8px 18px;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;background:var(--surface);border:1px solid var(--border);color:var(--muted);cursor:none;transition:all 0.2s;clip-path:polygon(5px 0%,100% 0%,100% calc(100% - 5px),calc(100% - 5px) 100%,0% 100%,0% 5px);}
+.filter-btn:hover,.filter-btn.active{background:rgba(0,229,255,0.1);border-color:var(--cyan);color:var(--cyan);}
+.search-filter{background:var(--surface);border:1px solid var(--border);padding:8px 16px;color:var(--white);font-family:'Rajdhani',sans-serif;font-size:13px;outline:none;margin-left:auto;width:200px;transition:border-color 0.2s;}
+.search-filter:focus{border-color:var(--cyan);}
+.search-filter::placeholder{color:var(--muted);}
+
+/* GAME GRID */
+.game-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
+.game-card{background:var(--card);border:1px solid var(--border);overflow:hidden;cursor:none;position:relative;transition:border-color 0.3s,transform 0.3s;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);}
+.game-card:hover{border-color:var(--cyan);transform:translateY(-4px);}
+.game-card:hover .gc-glow{opacity:1;}
+.game-card:hover .game-img{transform:scale(1.06);}
+.game-card:hover .buy-overlay{opacity:1;}
+.gc-glow{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,229,255,0.07),transparent 50%);opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:1;}
+.game-thumb{height:160px;overflow:hidden;position:relative;background:var(--surface);}
+.game-img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s;display:block;}
+.game-img-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:52px;background:linear-gradient(135deg,#0a001f,#1a0040);}
+.plat-badge{position:absolute;top:8px;left:8px;z-index:3;padding:3px 9px;font-family:'Orbitron',monospace;font-size:7px;font-weight:700;letter-spacing:0.12em;}
+.b-android{background:rgba(0,255,136,0.18);color:var(--green);border:1px solid rgba(0,255,136,0.3);}
+.b-pc{background:rgba(0,229,255,0.18);color:var(--cyan);border:1px solid rgba(0,229,255,0.3);}
+.b-both{background:rgba(123,47,247,0.18);color:var(--purple2);border:1px solid rgba(123,47,247,0.3);}
+.b-browser{background:rgba(255,107,53,0.18);color:var(--orange);border:1px solid rgba(255,107,53,0.3);}
+.b-psp{background:rgba(255,211,0,0.18);color:var(--gold);border:1px solid rgba(255,211,0,0.3);}
+.hot-tag{position:absolute;top:8px;right:8px;z-index:3;background:var(--orange);color:#fff;padding:3px 7px;font-family:'Orbitron',monospace;font-size:7px;font-weight:700;}
+.new-tag{position:absolute;top:8px;right:8px;z-index:3;background:var(--green);color:var(--bg);padding:3px 7px;font-family:'Orbitron',monospace;font-size:7px;font-weight:700;}
+.buy-overlay{position:absolute;inset:0;background:rgba(5,5,8,0.65);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s;z-index:4;}
+.quick-add{background:linear-gradient(135deg,var(--cyan),var(--purple));color:var(--bg);padding:9px 20px;font-family:'Orbitron',monospace;font-size:8px;font-weight:700;letter-spacing:0.15em;border:none;cursor:none;transition:opacity 0.2s;}
+.quick-add:hover{opacity:0.85;}
+.game-info{padding:13px 14px 14px;}
+.g-genre{font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--purple2);margin-bottom:5px;}
+.g-name{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:var(--white);margin-bottom:5px;line-height:1.3;}
+.g-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.g-price{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;color:var(--cyan);}
+.g-price .cur{font-size:10px;color:var(--muted);}
+.g-stars{font-size:10px;color:var(--muted);}
+.g-stars .s{color:var(--gold);}
+.add-btn{width:30px;height:30px;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.3);color:var(--cyan);font-size:18px;cursor:none;display:flex;align-items:center;justify-content:center;transition:background 0.2s;font-weight:300;}
+.add-btn:hover{background:rgba(0,229,255,0.25);}
+
+/* DEAL BANNER */
+.deal-section{padding:0 40px 0;}
+.deal-banner{background:linear-gradient(135deg,var(--surface),var(--card));border:1px solid var(--border);border-left:4px solid var(--orange);padding:36px 50px;display:flex;align-items:center;justify-content:space-between;gap:24px;position:relative;overflow:hidden;}
+.deal-banner::before{content:'';position:absolute;right:0;top:0;width:300px;height:100%;background:radial-gradient(ellipse at right,rgba(255,107,53,0.1),transparent 70%);}
+.deal-eyebrow{font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:0.28em;text-transform:uppercase;color:var(--orange);margin-bottom:8px;}
+.deal-banner h3{font-family:'Orbitron',monospace;font-size:24px;font-weight:900;color:var(--white);margin-bottom:6px;}
+.deal-banner p{font-size:13px;color:var(--text);max-width:360px;line-height:1.6;}
+.countdown{display:flex;gap:12px;}
+.cd{background:var(--bg);border:1px solid var(--border);padding:14px 18px;text-align:center;min-width:64px;}
+.cd-n{font-family:'Orbitron',monospace;font-size:26px;font-weight:900;color:var(--cyan);display:block;line-height:1;}
+.cd-l{font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-top:3px;}
+
+/* PAYMENT */
+.payment-section{background:var(--deep);padding:90px 40px;}
+.payment-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;}
+.pay-card{background:var(--surface);border:1px solid var(--border);padding:40px;position:relative;overflow:hidden;}
+.pay-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--purple));}
+.pay-card h3{font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:var(--white);margin-bottom:28px;letter-spacing:0.1em;}
+.pay-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);}
+.pay-row:last-child{border-bottom:none;}
+.pay-icon{width:44px;height:44px;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.pay-label{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.pay-value{font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:var(--white);}
+.pay-value.acc{color:var(--cyan);font-size:18px;}
+.how-steps{counter-reset:step;}
+.how-step{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);counter-increment:step;}
+.how-step:last-child{border-bottom:none;}
+.step-num{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;color:var(--cyan);width:32px;flex-shrink:0;}
+.step-text strong{display:block;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:var(--white);margin-bottom:4px;letter-spacing:0.08em;}
+.step-text span{font-size:12px;color:var(--muted);line-height:1.6;}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);}
+.feat{background:var(--surface);padding:40px 34px;position:relative;overflow:hidden;cursor:none;transition:background 0.3s;}
+.feat:hover{background:var(--card);}
+.feat::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple));transform:scaleX(0);transition:transform 0.35s;transform-origin:left;}
+.feat:hover::before{transform:scaleX(1);}
+.feat-icon{width:48px;height:48px;margin-bottom:20px;background:linear-gradient(135deg,rgba(0,229,255,0.1),rgba(123,47,247,0.1));border:1px solid rgba(0,229,255,0.2);display:flex;align-items:center;justify-content:center;font-size:22px;clip-path:polygon(10px 0%,100% 0%,100% calc(100% - 10px),calc(100% - 10px) 100%,0% 100%,0% 10px);}
+.feat-title{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--white);margin-bottom:10px;}
+.feat-desc{font-size:13px;line-height:1.7;color:var(--muted);}
+
+/* REVIEWS */
+.reviews-section{background:var(--deep);padding:90px 40px;}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.testi{background:var(--surface);border:1px solid var(--border);padding:28px;position:relative;}
+.testi::before{content:'"';font-family:'Orbitron',monospace;font-size:56px;font-weight:900;color:rgba(0,229,255,0.07);position:absolute;top:12px;right:18px;line-height:1;}
+.t-stars{color:var(--gold);font-size:14px;margin-bottom:10px;}
+.t-text{font-size:13px;line-height:1.8;color:var(--text);margin-bottom:18px;}
+.t-author{display:flex;align-items:center;gap:10px;}
+.t-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:12px;font-weight:900;color:var(--bg);}
+.t-name{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:var(--white);}
+.t-plat{font-size:10px;color:var(--muted);}
+
+/* NEWSLETTER */
+.nl{padding:90px 40px;background:radial-gradient(ellipse 60% 100% at 50% 50%,rgba(123,47,247,0.07),transparent),var(--bg);text-align:center;position:relative;overflow:hidden;}
+.nl-content{max-width:580px;margin:0 auto;position:relative;z-index:1;}
+.nl-form{display:flex;max-width:460px;margin:28px auto 0;}
+.nl-input{flex:1;background:var(--surface);border:1px solid var(--border);border-right:none;padding:14px 18px;color:var(--white);font-family:'Rajdhani',sans-serif;font-size:14px;outline:none;transition:border-color 0.3s;}
+.nl-input:focus{border-color:var(--cyan);}
+.nl-input::placeholder{color:var(--muted);}
+.nl-btn{background:linear-gradient(135deg,var(--cyan),var(--purple));color:var(--bg);border:none;padding:14px 24px;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:0.12em;cursor:none;transition:opacity 0.2s;}
+.nl-btn:hover{opacity:0.85;}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:56px 40px 32px;}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:40px;}
+.f-logo{font-family:'Orbitron',monospace;font-size:17px;font-weight:900;color:var(--white);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.f-logo span{color:var(--cyan);}
+.f-brand p{font-size:13px;line-height:1.8;color:var(--muted);max-width:260px;margin-bottom:20px;}
+.socials{display:flex;gap:10px;}
+.soc{width:36px;height:36px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:none;transition:border-color 0.2s;}
+.soc:hover{border-color:var(--cyan);}
+.f-col h4{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--white);margin-bottom:18px;}
+.f-col ul{list-style:none;}
+.f-col li{margin-bottom:9px;}
+.f-col a{font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;cursor:none;}
+.f-col a:hover{color:var(--cyan);}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:24px;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);}
+.footer-bottom span{color:var(--cyan);}
+
+/* CART DRAWER */
+.cart-drawer{position:fixed;top:0;right:-440px;bottom:0;width:440px;background:var(--deep);border-left:1px solid var(--border);z-index:800;transition:right 0.4s cubic-bezier(.25,.46,.45,.94);display:flex;flex-direction:column;}
+.cart-drawer.open{right:0;}
+.cart-head{padding:22px 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.cart-head h3{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--white);letter-spacing:0.1em;}
+.cart-close{background:none;border:none;color:var(--muted);font-size:20px;cursor:none;transition:color 0.2s;}
+.cart-close:hover{color:var(--cyan);}
+.cart-body{flex:1;overflow-y:auto;padding:18px 26px;}
+.cart-body::-webkit-scrollbar{width:4px;}
+.cart-body::-webkit-scrollbar-track{background:var(--surface);}
+.cart-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.c-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);align-items:center;}
+.c-thumb{width:52px;height:52px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden;}
+.c-thumb img{width:100%;height:100%;object-fit:cover;}
+.c-info{flex:1;}
+.c-name{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:var(--white);margin-bottom:3px;}
+.c-price{font-size:13px;color:var(--cyan);font-weight:600;}
+.c-rm{color:var(--muted);background:none;border:none;cursor:none;font-size:15px;transition:color 0.2s;}
+.c-rm:hover{color:var(--red);}
+.cart-empty-msg{text-align:center;padding:50px 20px;color:var(--muted);}
+.cart-empty-msg .ei{font-size:44px;margin-bottom:14px;}
+.cart-foot{padding:22px 26px;border-top:1px solid var(--border);}
+.c-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.c-total span:first-child{font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);}
+.c-total-price{font-family:'Orbitron',monospace;font-size:22px;font-weight:900;color:var(--cyan);}
+.checkout-btn{width:100%;background:linear-gradient(135deg,var(--cyan),var(--purple));color:var(--bg);padding:15px;border:none;cursor:none;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;transition:opacity 0.2s;}
+.checkout-btn:hover{opacity:0.85;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:700;opacity:0;pointer-events:none;transition:opacity 0.4s;}
+.overlay.show{opacity:1;pointer-events:all;}
+
+/* TOAST */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--cyan);border-left:3px solid var(--cyan);padding:14px 28px;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:var(--white);z-index:10000;transition:transform 0.4s cubic-bezier(.25,.46,.45,.94);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity 0.7s,transform 0.7s cubic-bezier(.25,.46,.45,.94);}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+@media(max-width:1200px){.game-grid{grid-template-columns:repeat(4,1fr);}}
+@media(max-width:960px){.game-grid{grid-template-columns:repeat(3,1fr);}.footer-top{grid-template-columns:1fr 1fr;}.payment-grid{grid-template-columns:1fr;}.features-grid{grid-template-columns:1fr 1fr;}.testi-grid{grid-template-columns:1fr;}}
+@media(max-width:720px){nav{padding:0 16px;}.nav-links,.nav-search{display:none;}.section{padding:60px 16px;}.hero{padding:80px 16px 60px;}.hero-stats{display:none;}.game-grid{grid-template-columns:repeat(2,1fr);}.features-grid{grid-template-columns:1fr;}.deal-banner{flex-direction:column;padding:28px;}.deal-section{padding:0 16px;}.footer-top{grid-template-columns:1fr;}.payment-section{padding:60px 16px;}}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<div class="toast" id="toast"></div>
+
+<!-- CART -->
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-head">
+    <h3>🛒 YOUR CART</h3>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody">
+    <div class="cart-empty-msg"><div class="ei">🎮</div><p>Cart is empty.<br>Pick some games!</p></div>
+  </div>
+  <div class="cart-foot" id="cartFoot" style="display:none">
+    <div class="c-total"><span>Total</span><span class="c-total-price" id="cartTotal">₦0</span></div>
+    <button class="checkout-btn" onclick="checkout()">PROCEED TO CHECKOUT →</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo"><div class="logo-icon">🎮</div>MJ <span class="mj">Play</span>Hub</a>
+  <ul class="nav-links">
+    <li><a href="#games">Games</a></li>
+    <li><a href="#deals">Deals</a></li>
+    <li><a href="#payment">How to Buy</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-search"><span>🔍</span><input type="text" placeholder="Search games..." oninput="liveSearch(this.value)"></div>
+    <button class="nav-cart" onclick="openCart()">🛒 CART <div class="cart-badge" id="navBadge">0</div></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hex-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="badge-dot"></span>200+ Games · Android · PC · PSP · Browser</div>
+    <h1 class="hero-title"><span class="acc">MJ</span><br>PlayHub</h1>
+    <div class="hero-sub">Your Ultimate Game Store</div>
+    <p class="hero-desc">Nigeria's best game store. Shop Android, PC, PSP & Browser games at unbeatable prices — from ₦200 to ₦2,000. Instant delivery to your WhatsApp.</p>
+    <div class="hero-actions">
+      <a href="#games" class="btn-cyan">Browse All Games</a>
+      <a href="#payment" class="btn-outline">How to Order</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-box"><div class="stat-num">200<span>+</span></div><div class="stat-label">Games Available</div></div>
+    <div class="stat-box"><div class="stat-num">24<span>hr</span></div><div class="stat-label">Delivery Speed</div></div>
+    <div class="stat-box"><div class="stat-num">4.9<span>★</span></div><div class="stat-label">Customer Rating</div></div>
+    <div class="stat-box"><div class="stat-num">₦200<span>+</span></div><div class="stat-label">Starting Price</div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Android<span class="dot">◆</span></span><span class="marquee-item">PC Games<span class="dot">◆</span></span><span class="marquee-item">PSP/Emulator<span class="dot">◆</span></span><span class="marquee-item">Browser Games<span class="dot">◆</span></span><span class="marquee-item">Action<span class="dot">◆</span></span><span class="marquee-item">RPG<span class="dot">◆</span></span><span class="marquee-item">Sports<span class="dot">◆</span></span><span class="marquee-item">Horror<span class="dot">◆</span></span><span class="marquee-item">Anime<span class="dot">◆</span></span><span class="marquee-item">Survival<span class="dot">◆</span></span><span class="marquee-item">Strategy<span class="dot">◆</span></span><span class="marquee-item">Racing<span class="dot">◆</span></span><span class="marquee-item">Fighting<span class="dot">◆</span></span><span class="marquee-item">Instant Delivery<span class="dot">◆</span></span>
+    <span class="marquee-item">Android<span class="dot">◆</span></span><span class="marquee-item">PC Games<span class="dot">◆</span></span><span class="marquee-item">PSP/Emulator<span class="dot">◆</span></span><span class="marquee-item">Browser Games<span class="dot">◆</span></span><span class="marquee-item">Action<span class="dot">◆</span></span><span class="marquee-item">RPG<span class="dot">◆</span></span><span class="marquee-item">Sports<span class="dot">◆</span></span><span class="marquee-item">Horror<span class="dot">◆</span></span><span class="marquee-item">Anime<span class="dot">◆</span></span><span class="marquee-item">Survival<span class="dot">◆</span></span><span class="marquee-item">Strategy<span class="dot">◆</span></span><span class="marquee-item">Racing<span class="dot">◆</span></span><span class="marquee-item">Fighting<span class="dot">◆</span></span><span class="marquee-item">Instant Delivery<span class="dot">◆</span></span>
+  </div>
+</div>
+
+<!-- GAMES SECTION -->
+<section class="section" id="games">
+  <div class="sec-label reveal">Game Library</div>
+  <h2 class="sec-title reveal">All <span class="hl">Games</span></h2>
+  <div class="filter-wrap reveal">
+    <button class="filter-btn active" onclick="filterGames('all',this)">🎮 All</button>
+    <button class="filter-btn" onclick="filterGames('android',this)">📱 Android</button>
+    <button class="filter-btn" onclick="filterGames('pc',this)">💻 PC</button>
+    <button class="filter-btn" onclick="filterGames('psp',this)">🕹️ PSP</button>
+    <button class="filter-btn" onclick="filterGames('browser',this)">🌐 Browser</button>
+    <button class="filter-btn" onclick="filterGames('action',this)">⚔️ Action</button>
+    <button class="filter-btn" onclick="filterGames('sports',this)">⚽ Sports</button>
+    <button class="filter-btn" onclick="filterGames('rpg',this)">🐉 RPG</button>
+    <button class="filter-btn" onclick="filterGames('horror',this)">💀 Horror</button>
+    <button class="filter-btn" onclick="filterGames('anime',this)">✨ Anime</button>
+    <button class="filter-btn" onclick="filterGames('racing',this)">🚗 Racing</button>
+    <button class="filter-btn" onclick="filterGames('strategy',this)">♟️ Strategy</button>
+    <input class="search-filter" type="text" placeholder="🔍 Search games..." oninput="liveSearch(this.value)">
+  </div>
+  <div class="game-grid" id="gameGrid"></div>
+</section>
+
+<!-- DEAL BANNER -->
+<div class="deal-section reveal" id="deals">
+  <div class="deal-banner">
+    <div>
+      <div class="deal-eyebrow">🔥 Flash Deal · Limited Time</div>
+      <h3>Weekend Bundle Offer</h3>
+      <p>Buy 3 games, get 1 FREE! Mix any Android, PC or PSP titles. Message us on WhatsApp to claim your free game.</p>
+      <a href="https://wa.me/2347073881768" target="_blank" class="btn-cyan" style="display:inline-block;margin-top:18px;">WhatsApp to Order</a>
+    </div>
+    <div>
+      <div class="countdown"><div class="cd"><span class="cd-n" id="cd-h">00</span><div class="cd-l">Hours</div></div><div class="cd"><span class="cd-n" id="cd-m">00</span><div class="cd-l">Mins</div></div><div class="cd"><span class="cd-n" id="cd-s">00</span><div class="cd-l">Secs</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW TO BUY / PAYMENT -->
+<section class="payment-section" id="payment">
+  <div class="sec-label reveal">Order & Pay</div>
+  <h2 class="sec-title reveal">How to <span class="hl">Buy</span></h2>
+  <div class="payment-grid reveal">
+    <div class="pay-card">
+      <h3>📞 CONTACT & ORDER</h3>
+      <div class="pay-row"><div class="pay-icon">📱</div><div><div class="pay-label">WhatsApp / Call</div><div class="pay-value">07073881768</div></div></div>
+      <div class="pay-row"><div class="pay-icon">📞</div><div><div class="pay-label">Alternative Number</div><div class="pay-value">09030280941</div></div></div>
+      <div class="pay-row"><div class="pay-icon">📧</div><div><div class="pay-label">Email</div><div class="pay-value" style="font-size:12px;">johnagezeh56@gmail.com</div></div></div>
+      <div class="pay-row" style="background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.15);padding:16px;margin-top:12px;">
+        <div class="pay-icon" style="font-size:28px;background:rgba(0,229,255,0.12);">🏦</div>
+        <div>
+          <div class="pay-label">OPay Account Number</div>
+          <div class="pay-value acc">7073881768</div>
+          <div class="pay-label" style="margin-top:4px;">Account Name: Blessing Agezeh</div>
+        </div>
+      </div>
+    </div>
+    <div class="pay-card">
+      <h3>📋 HOW TO ORDER</h3>
+      <div class="how-steps">
+        <div class="how-step"><div class="step-num">01</div><div class="step-text"><strong>Browse & Pick Your Game</strong><span>Find your game on this website or tell us the name.</span></div></div>
+        <div class="how-step"><div class="step-num">02</div><div class="step-text"><strong>Contact Us on WhatsApp</strong><span>Message 07073881768 with the game name and platform (Android/PC/PSP).</span></div></div>
+        <div class="how-step"><div class="step-num">03</div><div class="step-text"><strong>Make Payment via OPay</strong><span>Transfer the amount to OPay account 7073881768 (Blessing Agezeh).</span></div></div>
+        <div class="how-step"><div class="step-num">04</div><div class="step-text"><strong>Send Payment Proof</strong><span>Send your payment screenshot to our WhatsApp.</span></div></div>
+        <div class="how-step"><div class="step-num">05</div><div class="step-text"><strong>Receive Your Game</strong><span>Get your download link or APK delivered instantly to your WhatsApp!</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="sec-label reveal">Why Us</div>
+  <h2 class="sec-title reveal">Built for <span class="hl">Gamers</span></h2>
+  <div class="features-grid reveal">
+    <div class="feat"><div class="feat-icon">⚡</div><div class="feat-title">Instant Delivery</div><div class="feat-desc">Get your game sent to your WhatsApp within minutes of payment confirmation. No delays.</div></div>
+    <div class="feat"><div class="feat-icon">💰</div><div class="feat-title">Cheapest Prices</div><div class="feat-desc">Games from just ₦200. We keep prices low so every gamer in Nigeria can afford to play.</div></div>
+    <div class="feat"><div class="feat-icon">📱</div><div class="feat-title">All Platforms</div><div class="feat-desc">Android, PC, PSP Emulator, Browser games — we have something for every type of gamer.</div></div>
+    <div class="feat"><div class="feat-icon">🔒</div><div class="feat-title">Safe & Trusted</div><div class="feat-desc">All games are verified and safe to install. We've served thousands of happy customers.</div></div>
+    <div class="feat"><div class="feat-icon">🎁</div><div class="feat-title">Bundle Deals</div><div class="feat-desc">Buy 3 games and get 1 free! We regularly offer bundle deals and discounts for loyal customers.</div></div>
+    <div class="feat"><div class="feat-icon">💬</div><div class="feat-title">24/7 WhatsApp Support</div><div class="feat-desc">We're always available on WhatsApp to help with purchases, installation and any questions.</div></div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews-section" id="reviews">
+  <div class="sec-label reveal">Reviews</div>
+  <h2 class="sec-title reveal">What <span class="hl">Customers</span> Say</h2>
+  <div class="testi-grid reveal">
+    <div class="testi"><div class="t-stars">★★★★★</div><p class="t-text">Got Call of Duty Mobile in less than 10 minutes! The price was so cheap compared to Play Store. MJ PlayHub is the best game store in Nigeria!</p><div class="t-author"><div class="t-avatar">AK</div><div><div class="t-name">ADEWALE K.</div><div class="t-plat">Android Gamer · Lagos</div></div></div></div>
+    <div class="testi"><div class="t-stars">★★★★★</div><p class="t-text">I bought God of War PSP and it worked perfectly on my emulator. Blessing helped me set it up on WhatsApp. Very helpful and fast delivery!</p><div class="t-author"><div class="t-avatar">CI</div><div><div class="t-name">CHIDI I.</div><div class="t-plat">PSP Gamer · Port Harcourt</div></div></div></div>
+    <div class="testi"><div class="t-stars">★★★★★</div><p class="t-text">Bought FIFA FC Mobile and Dream League Soccer bundle deal, got one free! Best deal ever. Will definitely be buying more games here!</p><div class="t-author"><div class="t-avatar">FO</div><div><div class="t-name">FUNKE O.</div><div class="t-plat">Football Games Fan · Abuja</div></div></div></div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="nl">
+  <div class="nl-content reveal">
+    <div class="sec-label" style="justify-content:center;"><span></span>Stay Updated</div>
+    <h2 class="sec-title" style="margin-bottom:8px;">Never Miss a <span class="hl">Deal</span></h2>
+    <p style="font-size:14px;color:var(--muted);">Get new game alerts and exclusive coupon codes. Or just message us on WhatsApp!</p>
+    <div class="nl-form">
+      <input type="email" class="nl-input" placeholder="Your email address...">
+      <button class="nl-btn" onclick="subscribeNL()">SUBSCRIBE</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="f-brand">
+      <div class="f-logo"><div class="logo-icon" style="width:28px;height:28px;font-size:14px;">🎮</div>MJ <span>Play</span>Hub</div>
+      <p>Nigeria's #1 affordable game store. Android, PC, PSP & Browser games delivered instantly to your WhatsApp.</p>
+      <div class="socials">
+        <a href="https://wa.me/2347073881768" target="_blank" class="soc" style="text-decoration:none;">💬</a>
+        <div class="soc">📸</div><div class="soc">🐦</div><div class="soc">▶️</div>
+      </div>
+    </div>
+    <div class="f-col"><h4>Games</h4><ul>
+      <li><a href="#">Android Games</a></li><li><a href="#">PC Games</a></li>
+      <li><a href="#">PSP / Emulator</a></li><li><a href="#">Browser Games</a></li>
+      <li><a href="#">Bundle Deals</a></li>
+    </ul></div>
+    <div class="f-col"><h4>Support</h4><ul>
+      <li><a href="#">How to Order</a></li><li><a href="#">Installation Help</a></li>
+      <li><a href="#">Refund Policy</a></li><li><a href="#">FAQ</a></li>
+    </ul></div>
+    <div class="f-col"><h4>Contact</h4><ul>
+      <li><a href="https://wa.me/2347073881768" target="_blank">📱 07073881768</a></li>
+      <li><a href="tel:09030280941">📞 09030280941</a></li>
+      <li><a href="mailto:johnagezeh56@gmail.com">📧 johnagezeh56@gmail.com</a></li>
+      <li><a href="#">🏦 OPay: 7073881768</a></li>
+      <li><a href="#">⏰ Always Available</a></li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 <span>MJ PlayHub</span> · Blessing Agezeh</span>
+    <span>Android · PC · PSP · Browser Games</span>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.transform=`translate(${mx-5}px,${my-5}px)`;});
+(function a(){rx+=(mx-rx-17)*0.12;ry+=(my-ry-17)*0.12;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(a);})();
+
+// REVEAL
+const ro=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');ro.unobserve(e.target);}}),{threshold:0.07});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+// COUNTDOWN
+function tick(){
+  const now=new Date(),sun=new Date();
+  sun.setDate(now.getDate()+(7-now.getDay())%7||7);sun.setHours(23,59,59,0);
+  const d=sun-now;if(d<=0)return;
+  const h=Math.floor(d/3600000),m=Math.floor((d%3600000)/60000),s=Math.floor((d%60000)/1000);
+  document.getElementById('cd-h').textContent=String(h).padStart(2,'0');
+  document.getElementById('cd-m').textContent=String(m).padStart(2,'0');
+  document.getElementById('cd-s').textContent=String(s).padStart(2,'0');
+}
+tick();setInterval(tick,1000);
+
+// GAMES DATA
+const GAMES=[
+  // BATTLE ROYALE / SHOOTER
+  {id:1,name:'Call of Duty: Mobile',genre:'Action · Shooter',cat:['android','action'],plat:'android',price:1500,rating:'4.9',hot:true,img:'https://play-lh.googleusercontent.com/sXe7PqBjhCf7mfr5BQZK8g6xjlhL7K1YQXvCqxuV6H8znKHHNj1Xj-ZmGj8_Kj2GLA'},
+  {id:2,name:'Free Fire MAX',genre:'Battle Royale',cat:['android','action'],plat:'android',price:1200,rating:'4.7',hot:true,img:'https://play-lh.googleusercontent.com/WWcssAZlDz8tKoELTwmM-nTxnMj7QHlwx5R1jrpfBR_N-HiXZ-WXnXtw0Ky1j9Q4nA'},
+  {id:3,name:'PUBG Mobile',genre:'Battle Royale',cat:['android','action'],plat:'android',price:1500,rating:'4.8',hot:true,img:'https://play-lh.googleusercontent.com/JRd05pyBH41qjgsR_IT7BeSW8ry6H2Ae5aDC8A5uxh_IVgbv2v4KSUN2x8c4N9GRSA'},
+  {id:4,name:'Shadow Fight 4: Arena',genre:'Fighting · RPG',cat:['android','action'],plat:'android',price:900,rating:'4.6',img:'https://play-lh.googleusercontent.com/3Ou9L9kHOYfFf3QUX24sB3C4Zf7cBOyoW1F94O4mEb_yKdRV0OsJu7VmQh_wqvMVvA'},
+  {id:5,name:'Modern Combat 5',genre:'FPS · Action',cat:['android','action'],plat:'android',price:800,rating:'4.5',img:'https://play-lh.googleusercontent.com/iIxu_4BV7GcQzFMwWWuPlVIUn01W2QlJCg_2D8r5EeN5FEoLQtBvO8bLFLpxOQ1ixg'},
+  {id:6,name:'Arena Breakout',genre:'Tactical Shooter',cat:['android','action'],plat:'android',price:1200,rating:'4.8',hot:true,img:'https://play-lh.googleusercontent.com/6iyMUkk2FMnsPF8KKPHxWlz3XBa5U6KMtQEH6yBjXNSHSYH2EG3h5-KS6pKbfwFGMQ'},
+  {id:7,name:'Blood Strike',genre:'Battle Royale',cat:['android','action'],plat:'android',price:800,rating:'4.5',img:'https://play-lh.googleusercontent.com/YA6hK5uSmMV-u1dF4jjQ3j4j9B2V7APlJVwvkzGS1X4Z3hL3jZ3HH1ZkK1g1a1A1AA'},
+
+  // SPORTS
+  {id:8,name:'EA SPORTS FC Mobile',genre:'Football · Sports',cat:['android','sports'],plat:'android',price:700,rating:'4.6',hot:true,img:'https://play-lh.googleusercontent.com/bY3qWaqj2LdCLKelCHn5iCB09hnMp7r2t3EBXMaLqJrq-9B4kbJqL-q0XCIKdQ5VZMD'},
+  {id:9,name:'eFootball',genre:'Football · Sports',cat:['android','sports','pc'],plat:'both',price:600,rating:'4.4',img:'https://play-lh.googleusercontent.com/4L3YkE4a9U1X4C9Mz-5jBcD2wj2vHK6Rc3_rC_6qP2-F6T7E1d4Mn4_Q1VcU_GfGf4'},
+  {id:10,name:'Dream League Soccer 2026',genre:'Football · Sports',cat:['android','sports'],plat:'android',price:500,rating:'4.5',hot:true,img:'https://play-lh.googleusercontent.com/gFBuQVhd59MuVJn8eMqMLrOc9sXHiVtdxOGX7-VVLSmhN3E9GTNXPoCh_Z7P1_QvuQ'},
+  {id:11,name:'Basketball Stars',genre:'Sports · Basketball',cat:['android','sports'],plat:'android',price:500,rating:'4.4',img:'https://play-lh.googleusercontent.com/HmBKNHwMBsLzTfGHVMHx4yDxoLYqBSGfh-qYbKD3sD5j5xK3pK5v3sHYKZV3fHV3A'},
+  {id:12,name:'NBA 2K20 Mobile',genre:'Basketball · Sports',cat:['android','sports','psp'],plat:'android',price:700,rating:'4.5',img:'https://play-lh.googleusercontent.com/8sj_3lK6Q3kA9O3b7GN3WKNP3fO9Nc9ZzS3iNc5J5F2Z9L3QH3pQ7L8KjQK_jK_jQ'},
+  {id:13,name:'Real Racing 3',genre:'Racing · Sports',cat:['android','racing','sports'],plat:'android',price:600,rating:'4.5',img:'https://play-lh.googleusercontent.com/QFR9-GUjVMKQBYmN7uGYHvGCcqo5RFpKjPH7PmEt0XxiSmTIXvMDNxTZMuqVvJXmPYo'},
+  {id:14,name:'Asphalt 9: Legends',genre:'Racing · Action',cat:['android','racing','pc'],plat:'both',price:800,rating:'4.7',hot:true,img:'https://play-lh.googleusercontent.com/k8ASRY_VJhLlT3r3g8YjJjQmXaYmpFNXnf5KLjDU8xE7N7KMxHmk7bfpGaJL7LKMgA'},
+
+  // HORROR / SURVIVAL
+  {id:15,name:'Granny',genre:'Horror · Survival',cat:['android','horror'],plat:'android',price:500,rating:'4.3',img:'https://play-lh.googleusercontent.com/4dWqkX0x0vLt5TbRd6V6Bov9CZEIx8x2HTQR1j3Gr03gk7XMbPWBfOoLFUaP3KZNQ'},
+  {id:16,name:'Dead by Daylight Mobile',genre:'Horror · Multiplayer',cat:['android','horror'],plat:'android',price:1000,rating:'4.4',img:'https://play-lh.googleusercontent.com/HtpWwAPq5N3bXoHrMoBg8xBn9r0HvzJYnJqJx1Q1E8P8_3Xp2F4wF4xF4xF4xF4xF4'},
+  {id:17,name:'Into the Dead 2',genre:'Horror · Action',cat:['android','horror'],plat:'android',price:600,rating:'4.5',img:'https://play-lh.googleusercontent.com/8JFSAkk3yZVf7gELMHq5AhMmm-kv4PdEK8ik_e3RtBatnO6Hm0-KJJb8ek1wLfnbCM'},
+  {id:18,name:'Five Nights at Freddy\'s',genre:'Horror · Survival',cat:['android','horror'],plat:'android',price:800,rating:'4.6',img:'https://play-lh.googleusercontent.com/9gH1S6FkHfkHfkHfkHfkHfkHfkHfkHfkHfkHfkHfkHfkHfkHfkHfkHfkHfkHfkHfk'},
+  {id:19,name:'Eyes: Scary Thriller',genre:'Horror · Stealth',cat:['android','horror'],plat:'android',price:400,rating:'4.2',img:'https://play-lh.googleusercontent.com/KKpEnG_rYpCqOJJVrC-DY5g4-sJCJZ7j2J-7J-7J-7J-7J-7J-7J-7J-7J-7J-7J-7J'},
+  {id:20,name:'Slendrina',genre:'Horror · Stealth',cat:['android','horror'],plat:'android',price:300,rating:'4.0',img:'https://play-lh.googleusercontent.com/xXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxX'},
+
+  // BROWSER GAMES
+  {id:21,name:'Krunker',genre:'Browser · FPS',cat:['browser','action'],plat:'browser',price:200,rating:'4.5',img:'https://lh3.googleusercontent.com/CkLIYN9EVl2WDeTEWYW4Y5p09XA0UkPkGNdSEDZqKqpkFwUiU7M-HBt3JRMoZI6E=w480-h960'},
+  {id:22,name:'Shell Shockers',genre:'Browser · Shooter',cat:['browser','action'],plat:'browser',price:200,rating:'4.4',img:'https://play-lh.googleusercontent.com/shellshock_placeholder'},
+  {id:23,name:'Moto X3M',genre:'Browser · Racing',cat:['browser','racing'],plat:'browser',price:200,rating:'4.3',img:'https://play-lh.googleusercontent.com/motox3m_placeholder'},
+  {id:24,name:'Drift Hunters',genre:'Browser · Racing',cat:['browser','racing'],plat:'browser',price:200,rating:'4.4',img:'https://play-lh.googleusercontent.com/drifthunters_placeholder'},
+  {id:25,name:'Stickman Hook',genre:'Browser · Casual',cat:['browser'],plat:'browser',price:200,rating:'4.2',img:'https://play-lh.googleusercontent.com/stickmanhook_placeholder'},
+
+  // PSP / EMULATOR
+  {id:26,name:'God of War: Ghost of Sparta',genre:'PSP · Action · RPG',cat:['psp','action'],plat:'psp',price:1500,rating:'5.0',hot:true,img:'https://upload.wikimedia.org/wikipedia/en/thumb/5/5f/God_of_War_Ghost_of_Sparta_Cover.jpg/220px-God_of_War_Ghost_of_Sparta_Cover.jpg'},
+  {id:27,name:'Naruto: Ultimate Ninja Impact',genre:'PSP · Fighting · Anime',cat:['psp','anime','action'],plat:'psp',price:1200,rating:'4.8',img:'https://upload.wikimedia.org/wikipedia/en/thumb/f/f0/Naruto_Shippuden_-_Ultimate_Ninja_Impact.jpg/220px-Naruto_Shippuden_-_Ultimate_Ninja_Impact.jpg'},
+  {id:28,name:'Dragon Ball Z: Shin Budokai',genre:'PSP · Fighting · Anime',cat:['psp','anime','action'],plat:'psp',price:1000,rating:'4.7',img:'https://upload.wikimedia.org/wikipedia/en/thumb/f/ff/Dragon_Ball_Z_-_Shin_Budokai_Coverart.jpg/220px-Dragon_Ball_Z_-_Shin_Budokai_Coverart.jpg'},
+  {id:29,name:'WWE SmackDown vs Raw 2011',genre:'PSP · Wrestling · Sports',cat:['psp','sports','action'],plat:'psp',price:1000,rating:'4.6',img:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a3/WWE_SmackDown_vs._Raw_2011_cover.jpg/220px-WWE_SmackDown_vs._Raw_2011_cover.jpg'},
+
+  // ANIME GAMES
+  {id:30,name:'Dragon Ball Legends',genre:'Anime · Fighting',cat:['android','anime','action'],plat:'android',price:700,rating:'4.6',img:'https://play-lh.googleusercontent.com/Fs6QJPVy5gxMpPLZFvVBWc6k4y_n-2S0mxHPkAlqgkrjLBYoqjq7w_0OmkUNL6TkQ'},
+  {id:31,name:'One Piece Bounty Rush',genre:'Anime · Action',cat:['android','anime','action'],plat:'android',price:600,rating:'4.5',img:'https://play-lh.googleusercontent.com/1mHXOUe_vBNuqLi1d7iKTwFTl4bv_7JDo9J6T2pZ5Q5N5Q5N5Q5N5Q5N5Q5N5Q5N5Q'},
+  {id:32,name:'Naruto x Boruto Ninja Voltage',genre:'Anime · Strategy',cat:['android','anime','strategy'],plat:'android',price:600,rating:'4.4',img:'https://play-lh.googleusercontent.com/nxbnv_placeholder'},
+  {id:33,name:'Bleach: Brave Souls',genre:'Anime · Action RPG',cat:['android','anime','rpg'],plat:'android',price:700,rating:'4.6',img:'https://play-lh.googleusercontent.com/bleach_placeholder'},
+
+  // SURVIVAL
+  {id:34,name:'ARK: Survival Evolved',genre:'Survival · Open World',cat:['android','action','pc'],plat:'both',price:1800,rating:'4.5',img:'https://play-lh.googleusercontent.com/ark_placeholder'},
+  {id:35,name:'Last Day on Earth',genre:'Survival · Zombie',cat:['android','action'],plat:'android',price:700,rating:'4.4',img:'https://play-lh.googleusercontent.com/ldoe_placeholder'},
+  {id:36,name:'Mini Militia',genre:'Multiplayer · Shooter',cat:['android','action'],plat:'android',price:500,rating:'4.5',img:'https://play-lh.googleusercontent.com/minimilitia_placeholder'},
+  {id:37,name:'Rules of Survival',genre:'Battle Royale',cat:['android','action'],plat:'android',price:800,rating:'4.3',img:'https://play-lh.googleusercontent.com/ros_placeholder'},
+
+  // CASUAL / POPULAR
+  {id:38,name:'Cover Fire',genre:'Action · Shooter',cat:['android','action'],plat:'android',price:600,rating:'4.5',img:'https://play-lh.googleusercontent.com/coverfire_placeholder'},
+  {id:39,name:'Dead Trigger 2',genre:'Zombie · Shooter',cat:['android','action','horror'],plat:'android',price:500,rating:'4.4',img:'https://play-lh.googleusercontent.com/deadtrigger_placeholder'},
+  {id:40,name:'Vector',genre:'Action · Runner',cat:['android','action'],plat:'android',price:400,rating:'4.3',img:'https://play-lh.googleusercontent.com/vector_placeholder'},
+  {id:41,name:'Shadow Fight 2',genre:'Fighting · RPG',cat:['android','action'],plat:'android',price:600,rating:'4.6',img:'https://play-lh.googleusercontent.com/shadowfight2_placeholder'},
+  {id:42,name:'Zombie Tsunami',genre:'Casual · Zombie',cat:['android','horror'],plat:'android',price:300,rating:'4.2',img:'https://play-lh.googleusercontent.com/zombietsunami_placeholder'},
+
+  // FIGHTING / WRESTLING
+  {id:43,name:'Mortal Kombat Mobile',genre:'Fighting · Action',cat:['android','action'],plat:'android',price:1000,rating:'4.7',hot:true,img:'https://play-lh.googleusercontent.com/mk_placeholder'},
+  {id:44,name:'Injustice 2',genre:'Fighting · DC Comics',cat:['android','action'],plat:'android',price:900,rating:'4.6',img:'https://play-lh.googleusercontent.com/injustice2_placeholder'},
+  {id:45,name:'WWE Mayhem',genre:'Wrestling · Action',cat:['android','sports','action'],plat:'android',price:700,rating:'4.4',img:'https://play-lh.googleusercontent.com/wwemayhem_placeholder'},
+  {id:46,name:'Real Boxing 2',genre:'Boxing · Sports',cat:['android','sports','action'],plat:'android',price:600,rating:'4.4',img:'https://play-lh.googleusercontent.com/realboxing_placeholder'},
+
+  // BATTLE / MULTIPLAYER
+  {id:47,name:'Stumble Guys',genre:'Party · Battle Royale',cat:['android','action'],plat:'android',price:500,rating:'4.6',img:'https://play-lh.googleusercontent.com/stumbleguys_placeholder'},
+  {id:48,name:'Brawl Stars',genre:'Multiplayer · Action',cat:['android','action'],plat:'android',price:700,rating:'4.7',hot:true,img:'https://play-lh.googleusercontent.com/brawlstars_placeholder'},
+  {id:49,name:'Clash Royale',genre:'Strategy · Card',cat:['android','strategy'],plat:'android',price:600,rating:'4.5',img:'https://play-lh.googleusercontent.com/clashroyale_placeholder'},
+  {id:50,name:'Clash of Clans',genre:'Strategy · Base Build',cat:['android','strategy'],plat:'android',price:600,rating:'4.6',img:'https://play-lh.googleusercontent.com/clashofclans_placeholder'},
+  {id:51,name:'Hay Day',genre:'Farm · Simulation',cat:['android'],plat:'android',price:500,rating:'4.5',img:'https://play-lh.googleusercontent.com/hayday_placeholder'},
+  {id:52,name:'Fortnite',genre:'Battle Royale · Action',cat:['android','action','pc'],plat:'both',price:1500,rating:'4.5',hot:true,img:'https://play-lh.googleusercontent.com/fortnite_placeholder'},
+  {id:53,name:'Mobile Legends: Bang Bang',genre:'MOBA · Multiplayer',cat:['android','action'],plat:'android',price:700,rating:'4.6',img:'https://play-lh.googleusercontent.com/mlbb_placeholder'},
+  {id:54,name:'League of Legends: Wild Rift',genre:'MOBA · Action',cat:['android','action'],plat:'android',price:800,rating:'4.7',hot:true,img:'https://play-lh.googleusercontent.com/wildrift_placeholder'},
+  {id:55,name:'Wuthering Waves',genre:'Action · RPG',cat:['android','rpg','action','pc'],plat:'both',price:1200,rating:'4.8',hot:true,img:'https://play-lh.googleusercontent.com/wutheringwaves_placeholder'},
+  {id:56,name:'Tower of Fantasy',genre:'Open World · RPG',cat:['android','rpg','pc'],plat:'both',price:1000,rating:'4.5',img:'https://play-lh.googleusercontent.com/tof_placeholder'},
+  {id:57,name:'Terraria',genre:'Sandbox · Adventure',cat:['android','pc'],plat:'both',price:900,rating:'4.8',img:'https://play-lh.googleusercontent.com/terraria_placeholder'},
+  {id:58,name:'Ocean Is Home',genre:'Survival · Simulation',cat:['android','action'],plat:'android',price:600,rating:'4.3',img:'https://play-lh.googleusercontent.com/oceanishome_placeholder'},
+
+  // SIMULATION
+  {id:59,name:'Bus Simulator Indonesia',genre:'Simulation · Driving',cat:['android'],plat:'android',price:500,rating:'4.5',img:'https://play-lh.googleusercontent.com/bussimulator_placeholder'},
+  {id:60,name:'Truck Simulator Ultimate',genre:'Simulation · Driving',cat:['android'],plat:'android',price:600,rating:'4.5',img:'https://play-lh.googleusercontent.com/trucksimulator_placeholder'},
+  {id:61,name:'Car Parking Multiplayer',genre:'Simulation · Driving',cat:['android'],plat:'android',price:500,rating:'4.4',img:'https://play-lh.googleusercontent.com/carparking_placeholder'},
+  {id:62,name:'The Sims Mobile',genre:'Life Simulation',cat:['android'],plat:'android',price:700,rating:'4.3',img:'https://play-lh.googleusercontent.com/simsmobile_placeholder'},
+
+  // CASUAL / PUZZLE
+  {id:63,name:'Candy Crush Saga',genre:'Puzzle · Casual',cat:['android'],plat:'android',price:300,rating:'4.4',img:'https://play-lh.googleusercontent.com/candycrush_placeholder'},
+  {id:64,name:'Fruit Ninja',genre:'Casual · Action',cat:['android'],plat:'android',price:300,rating:'4.3',img:'https://play-lh.googleusercontent.com/fruitninja_placeholder'},
+  {id:65,name:'Talking Tom Gold Run',genre:'Runner · Casual',cat:['android'],plat:'android',price:300,rating:'4.2',img:'https://play-lh.googleusercontent.com/talkingtom_placeholder'},
+  {id:66,name:'Angry Birds 2',genre:'Puzzle · Casual',cat:['android'],plat:'android',price:300,rating:'4.3',img:'https://play-lh.googleusercontent.com/angrybirds2_placeholder'},
+  {id:67,name:'Geometry Dash',genre:'Rhythm · Platformer',cat:['android','pc'],plat:'both',price:400,rating:'4.6',img:'https://play-lh.googleusercontent.com/geometrydash_placeholder'},
+
+  // STRATEGY
+  {id:68,name:'Plants vs. Zombies 2',genre:'Strategy · Tower Defense',cat:['android','strategy'],plat:'android',price:400,rating:'4.4',img:'https://play-lh.googleusercontent.com/pvz2_placeholder'},
+  {id:69,name:'Rise of Kingdoms',genre:'Strategy · War',cat:['android','strategy'],plat:'android',price:800,rating:'4.5',img:'https://play-lh.googleusercontent.com/rok_placeholder'},
+  {id:70,name:'Boom Beach',genre:'Strategy · Base Build',cat:['android','strategy'],plat:'android',price:600,rating:'4.4',img:'https://play-lh.googleusercontent.com/boombeach_placeholder'},
+  {id:71,name:'Lords Mobile',genre:'Strategy · RPG',cat:['android','strategy'],plat:'android',price:700,rating:'4.4',img:'https://play-lh.googleusercontent.com/lordsmobile_placeholder'},
+
+  // CLASSIC / RETRO
+  {id:72,name:'Sonic the Hedgehog Classic',genre:'Classic · Platformer',cat:['android'],plat:'android',price:400,rating:'4.5',img:'https://play-lh.googleusercontent.com/sonic_placeholder'},
+  {id:73,name:'PAC-MAN',genre:'Classic · Arcade',cat:['android'],plat:'android',price:300,rating:'4.4',img:'https://play-lh.googleusercontent.com/pacman_placeholder'},
+  {id:74,name:'Metal Slug',genre:'Classic · Action',cat:['android','action'],plat:'android',price:500,rating:'4.5',img:'https://play-lh.googleusercontent.com/metalslug_placeholder'},
+  {id:75,name:'Street Fighter',genre:'Classic · Fighting',cat:['android','action'],plat:'android',price:600,rating:'4.5',img:'https://play-lh.googleusercontent.com/streetfighter_placeholder'},
+
+  // ENDLESS RUNNER
+  {id:76,name:'Subway Surfers',genre:'Runner · Casual',cat:['android'],plat:'android',price:300,rating:'4.5',img:'https://play-lh.googleusercontent.com/subwaysurfers_placeholder'},
+  {id:77,name:'Temple Run 2',genre:'Runner · Adventure',cat:['android'],plat:'android',price:300,rating:'4.4',img:'https://play-lh.googleusercontent.com/templerun2_placeholder'},
+
+  // ZOMBIE
+  {id:78,name:'UNKILLED',genre:'Zombie · Shooter',cat:['android','horror','action'],plat:'android',price:700,rating:'4.5',img:'https://play-lh.googleusercontent.com/unkilled_placeholder'},
+  {id:79,name:'Left to Survive',genre:'Zombie · Survival',cat:['android','horror','action'],plat:'android',price:600,rating:'4.3',img:'https://play-lh.googleusercontent.com/lefttosurvive_placeholder'},
+  {id:80,name:'Zombie Catchers',genre:'Zombie · Casual',cat:['android','horror'],plat:'android',price:400,rating:'4.4',img:'https://play-lh.googleusercontent.com/zombiecatchers_placeholder'},
+  {id:81,name:'State of Survival',genre:'Zombie · Strategy',cat:['android','horror','strategy'],plat:'android',price:700,rating:'4.3',img:'https://play-lh.googleusercontent.com/stateofsurvival_placeholder'},
+
+  // NINJA / SAMURAI
+  {id:82,name:'Ninja Arashi',genre:'Ninja · Platformer',cat:['android','action'],plat:'android',price:400,rating:'4.5',img:'https://play-lh.googleusercontent.com/ninjaarashi_placeholder'},
+  {id:83,name:'Ronin: The Last Samurai',genre:'Samurai · Action',cat:['android','action'],plat:'android',price:700,rating:'4.6',img:'https://play-lh.googleusercontent.com/ronin_placeholder'},
+  {id:84,name:'Samurai II: Vengeance',genre:'Samurai · Action',cat:['android','action'],plat:'android',price:500,rating:'4.4',img:'https://play-lh.googleusercontent.com/samurai2_placeholder'},
+
+  // SUPERHERO
+  {id:85,name:'Marvel Contest of Champions',genre:'Fighting · Superhero',cat:['android','action'],plat:'android',price:800,rating:'4.6',img:'https://play-lh.googleusercontent.com/mcoc_placeholder'},
+  {id:86,name:'Spider Fighter 3',genre:'Action · Superhero',cat:['android','action'],plat:'android',price:600,rating:'4.4',img:'https://play-lh.googleusercontent.com/spiderfighter_placeholder'},
+  {id:87,name:'Batman: The Enemy Within',genre:'Adventure · Story',cat:['android','rpg'],plat:'android',price:900,rating:'4.7',img:'https://play-lh.googleusercontent.com/batman_placeholder'},
+
+  // MILITARY / WAR
+  {id:88,name:'World War Heroes',genre:'Military · Shooter',cat:['android','action'],plat:'android',price:600,rating:'4.4',img:'https://play-lh.googleusercontent.com/wwheroes_placeholder'},
+  {id:89,name:'Brothers in Arms 3',genre:'Military · Action',cat:['android','action'],plat:'android',price:700,rating:'4.4',img:'https://play-lh.googleusercontent.com/brothersinarms_placeholder'},
+  {id:90,name:'War Machines',genre:'Military · Action',cat:['android','action'],plat:'android',price:500,rating:'4.3',img:'https://play-lh.googleusercontent.com/warmachines_placeholder'},
+
+  // FLIGHT / BIKE
+  {id:91,name:'Infinite Flight',genre:'Flight · Simulation',cat:['android'],plat:'android',price:1000,rating:'4.6',img:'https://play-lh.googleusercontent.com/infiniteflight_placeholder'},
+  {id:92,name:'Sky Fighters 3D',genre:'Flight · Action',cat:['android','action'],plat:'android',price:500,rating:'4.4',img:'https://play-lh.googleusercontent.com/skyfighters_placeholder'},
+  {id:93,name:'Airline Commander',genre:'Flight · Simulation',cat:['android'],plat:'android',price:700,rating:'4.4',img:'https://play-lh.googleusercontent.com/airlinecommander_placeholder'},
+  {id:94,name:'Bike Race Free',genre:'Bike · Racing',cat:['android','racing'],plat:'android',price:300,rating:'4.3',img:'https://play-lh.googleusercontent.com/bikerace_placeholder'},
+  {id:95,name:'Mad Skills Motocross 3',genre:'Bike · Racing',cat:['android','racing'],plat:'android',price:500,rating:'4.5',img:'https://play-lh.googleusercontent.com/madskills_placeholder'},
+  {id:96,name:'Trial Xtreme 4',genre:'Bike · Racing',cat:['android','racing'],plat:'android',price:500,rating:'4.4',img:'https://play-lh.googleusercontent.com/trialxtreme_placeholder'},
+
+  // DETECTIVE / MYSTERY
+  {id:97,name:'Detective Conan Runner',genre:'Mystery · Runner',cat:['android','anime'],plat:'android',price:400,rating:'4.3',img:'https://play-lh.googleusercontent.com/detectiveconan_placeholder'},
+  {id:98,name:'Murder in the Alps',genre:'Mystery · Adventure',cat:['android'],plat:'android',price:600,rating:'4.5',img:'https://play-lh.googleusercontent.com/murdermystery_placeholder'},
+  {id:99,name:'Criminal Case',genre:'Mystery · Puzzle',cat:['android'],plat:'android',price:400,rating:'4.3',img:'https://play-lh.googleusercontent.com/criminalcase_placeholder'},
+
+  // MUSIC
+  {id:100,name:'Beatstar',genre:'Music · Rhythm',cat:['android'],plat:'android',price:400,rating:'4.5',img:'https://play-lh.googleusercontent.com/beatstar_placeholder'},
+  {id:101,name:'Piano Tiles 2',genre:'Music · Casual',cat:['android'],plat:'android',price:300,rating:'4.4',img:'https://play-lh.googleusercontent.com/pianotiles_placeholder'},
+  {id:102,name:'Magic Tiles 3',genre:'Music · Rhythm',cat:['android'],plat:'android',price:300,rating:'4.3',img:'https://play-lh.googleusercontent.com/magictiles_placeholder'},
+
+  // POKEMON
+  {id:103,name:'Pokémon GO',genre:'AR · Adventure',cat:['android','rpg'],plat:'android',price:700,rating:'4.1',img:'https://play-lh.googleusercontent.com/pokemongo_placeholder'},
+
+  // PC GAMES (LOW PRICE)
+  {id:104,name:'Minecraft Java Edition',genre:'PC · Sandbox',cat:['pc'],plat:'pc',price:800,rating:'4.9',hot:true,img:'https://www.minecraft.net/content/dam/games/minecraft/key-art/Games_Subnav_Minecraft-300x465.jpg'},
+  {id:105,name:'Among Us PC',genre:'PC · Multiplayer',cat:['pc'],plat:'pc',price:400,rating:'4.5',img:'https://play-lh.googleusercontent.com/amongus_placeholder'},
+  {id:106,name:'GTA San Andreas PC',genre:'PC · Action · Open World',cat:['pc','action'],plat:'pc',price:700,rating:'4.8',hot:true,img:'https://upload.wikimedia.org/wikipedia/en/thumb/1/1a/GTA_San_Andreas.jpg/220px-GTA_San_Andreas.jpg'},
+  {id:107,name:'FIFA 22 PC',genre:'PC · Football',cat:['pc','sports'],plat:'pc',price:1000,rating:'4.5',img:'https://play-lh.googleusercontent.com/fifa22_placeholder'},
+  {id:108,name:'Stardew Valley PC',genre:'PC · Farming · RPG',cat:['pc','rpg'],plat:'pc',price:600,rating:'4.9',img:'https://upload.wikimedia.org/wikipedia/en/thumb/a/a3/Stardew_Valley_Screenshot_12.jpg/220px-Stardew_Valley_Screenshot_12.jpg'},
+  {id:109,name:'Hollow Knight PC',genre:'PC · Platformer · RPG',cat:['pc','rpg','action'],plat:'pc',price:500,rating:'4.9',img:'https://upload.wikimedia.org/wikipedia/en/thumb/6/6a/HollowKnight.jpg/220px-HollowKnight.jpg'},
+  {id:110,name:'Counter-Strike 2 PC',genre:'PC · FPS · Competitive',cat:['pc','action'],plat:'pc',price:1000,rating:'4.7',hot:true,img:'https://play-lh.googleusercontent.com/cs2_placeholder'},
+  {id:111,name:'Roblox PC',genre:'PC · Sandbox · Social',cat:['pc'],plat:'pc',price:400,rating:'4.4',img:'https://play-lh.googleusercontent.com/roblox_placeholder'},
+  {id:112,name:'Terraria PC',genre:'PC · Sandbox · Adventure',cat:['pc'],plat:'pc',price:500,rating:'4.8',img:'https://play-lh.googleusercontent.com/terraria_placeholder'},
+  {id:113,name:'Cuphead PC',genre:'PC · Action · Indie',cat:['pc','action'],plat:'pc',price:700,rating:'4.8',img:'https://upload.wikimedia.org/wikipedia/en/thumb/3/34/Cuphead_artwork.jpg/220px-Cuphead_artwork.jpg'},
+  {id:114,name:'Undertale PC',genre:'PC · RPG · Indie',cat:['pc','rpg'],plat:'pc',price:400,rating:'4.9',img:'https://play-lh.googleusercontent.com/undertale_placeholder'},
+  {id:115,name:'Resident Evil 4 Remake',genre:'PC · Horror · Action',cat:['pc','horror','action'],plat:'pc',price:2000,rating:'4.9',hot:true,img:'https://play-lh.googleusercontent.com/re4_placeholder'},
+  {id:116,name:'Need for Speed Heat PC',genre:'PC · Racing · Action',cat:['pc','racing'],plat:'pc',price:1500,rating:'4.6',img:'https://play-lh.googleusercontent.com/nfsheat_placeholder'},
+  {id:117,name:'NBA 2K24 PC',genre:'PC · Basketball',cat:['pc','sports'],plat:'pc',price:1200,rating:'4.5',img:'https://play-lh.googleusercontent.com/nba2k24_placeholder'},
+  {id:118,name:'WWE 2K24 PC',genre:'PC · Wrestling',cat:['pc','sports'],plat:'pc',price:1500,rating:'4.5',img:'https://play-lh.googleusercontent.com/wwe2k24_placeholder'},
+  {id:119,name:'Elden Ring PC',genre:'PC · Action · RPG',cat:['pc','rpg','action'],plat:'pc',price:2000,rating:'5.0',hot:true,img:'https://play-lh.googleusercontent.com/eldenring_placeholder'},
+  {id:120,name:'Mortal Kombat 1 PC',genre:'PC · Fighting',cat:['pc','action'],plat:'pc',price:1800,rating:'4.7',img:'https://play-lh.googleusercontent.com/mk1_placeholder'},
+];
+
+// Real image sources for popular games
+const REAL_IMGS={
+  1:'https://play-lh.googleusercontent.com/sXe7PqBjhCf7mfr5BQZK8g6xjlhL7K1YQXvCqxuV6H8znKHHNj1Xj-ZmGj8_Kj2GLA=w480-h960-rw',
+  2:'https://play-lh.googleusercontent.com/WWcssAZlDz8tKoELTwmM-nTxnMj7QHlwx5R1jrpfBR_N-HiXZ-WXnXtw0Ky1j9Q4nA=w480-h960-rw',
+  3:'https://play-lh.googleusercontent.com/JRd05pyBH41qjgsR_IT7BeSW8ry6H2Ae5aDC8A5uxh_IVgbv2v4KSUN2x8c4N9GRSA=w480-h960-rw',
+  8:'https://play-lh.googleusercontent.com/bY3qWaqj2LdCLKelCHn5iCB09hnMp7r2t3EBXMaLqJrq-9B4kbJqL-q0XCIKdQ5VZMD=w480-h960-rw',
+  10:'https://play-lh.googleusercontent.com/gFBuQVhd59MuVJn8eMqMLrOc9sXHiVtdxOGX7-VVLSmhN3E9GTNXPoCh_Z7P1_QvuQ=w480-h960-rw',
+  13:'https://play-lh.googleusercontent.com/QFR9-GUjVMKQBYmN7uGYHvGCcqo5RFpKjPH7PmEt0XxiSmTIXvMDNxTZMuqVvJXmPYo=w480-h960-rw',
+  14:'https://play-lh.googleusercontent.com/k8ASRY_VJhLlT3r3g8YjJjQmXaYmpFNXnf5KLjDU8xE7N7KMxHmk7bfpGaJL7LKMgA=w480-h960-rw',
+  30:'https://play-lh.googleusercontent.com/Fs6QJPVy5gxMpPLZFvVBWc6k4y_n-2S0mxHPkAlqgkrjLBYoqjq7w_0OmkUNL6TkQ=w480-h960-rw',
+};
+
+// Emoji fallbacks
+const EMOJIS={
+  android:'📱',pc:'💻',psp:'🕹️',browser:'🌐',
+  action:'⚔️',sports:'⚽',rpg:'🐉',horror:'💀',anime:'✨',
+  racing:'🚗',strategy:'♟️',simulation:'🚌',puzzle:'🧩',
+  music:'🎵',mystery:'🔍',ninja:'🥷',superhero:'🦸',military:'🎖️'
+};
+
+function getEmoji(g){
+  const cats=g.cat;
+  if(cats.includes('horror')) return '💀';
+  if(cats.includes('anime')) return '✨';
+  if(cats.includes('sports')&&g.name.toLowerCase().includes('foot')) return '⚽';
+  if(cats.includes('sports')&&g.name.toLowerCase().includes('basket')) return '🏀';
+  if(cats.includes('sports')&&g.name.toLowerCase().includes('wwe')||g.name.toLowerCase().includes('wrestl')) return '🤼';
+  if(cats.includes('racing')) return '🏎️';
+  if(cats.includes('strategy')) return '♟️';
+  if(cats.includes('rpg')) return '🐉';
+  if(cats.includes('action')) return '⚔️';
+  if(g.plat==='psp') return '🕹️';
+  if(g.plat==='browser') return '🌐';
+  if(g.plat==='pc') return '💻';
+  return '🎮';
+}
+
+function platLabel(p){
+  if(p==='android') return '<span class="plat-badge b-android">📱 Android</span>';
+  if(p==='pc') return '<span class="plat-badge b-pc">💻 PC</span>';
+  if(p==='psp') return '<span class="plat-badge b-psp">🕹️ PSP</span>';
+  if(p==='browser') return '<span class="plat-badge b-browser">🌐 Browser</span>';
+  return '<span class="plat-badge b-both">📱+💻 Both</span>';
+}
+
+function renderGames(list){
+  const grid=document.getElementById('gameGrid');
+  if(!list.length){
+    grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);font-family:Orbitron,monospace;font-size:13px;">No games found. Try a different search.</div>';
+    return;
+  }
+  grid.innerHTML=list.map(g=>{
+    const realImg=REAL_IMGS[g.id];
+    const emoji=getEmoji(g);
+    const imgHtml=realImg
+      ?`<img class="game-img" src="${realImg}" alt="${g.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="game-img-fallback" style="display:none">${emoji}</div>`
+      :`<div class="game-img-fallback">${emoji}</div>`;
+    return `
+    <div class="game-card" data-cat='${JSON.stringify(g.cat)}' data-name="${g.name.toLowerCase()}">
+      <div class="game-thumb">
+        ${imgHtml}
+        ${platLabel(g.plat)}
+        ${g.hot?'<div class="hot-tag">🔥 HOT</div>':''}
+        ${g.isNew?'<div class="new-tag">✨ NEW</div>':''}
+        <div class="buy-overlay"><button class="quick-add" onclick="addCart(${g.id})">+ ADD TO CART</button></div>
+      </div>
+      <div class="gc-glow"></div>
+      <div class="game-info">
+        <div class="g-genre">${g.genre}</div>
+        <div class="g-name">${g.name}</div>
+        <div class="g-footer">
+          <div class="g-price"><span class="cur">₦</span>${g.price.toLocaleString()}</div>
+          <div style="display:flex;align-items:center;gap:7px;">
+            <div class="g-stars"><span class="s">★</span>${g.rating}</div>
+            <button class="add-btn" onclick="addCart(${g.id})">+</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+renderGames(GAMES);
+
+let currentFilter='all';
+function filterGames(type,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter=type;
+  applyFilters();
+}
+
+function liveSearch(val){
+  applyFilters(val.toLowerCase());
+  // also update nav search
+}
+
+function applyFilters(search=''){
+  let list=GAMES;
+  if(currentFilter!=='all'){
+    list=list.filter(g=>g.cat.includes(currentFilter)||g.plat===currentFilter);
+  }
+  if(search) list=list.filter(g=>g.name.toLowerCase().includes(search)||g.genre.toLowerCase().includes(search));
+  renderGames(list);
+}
+
+// CART
+let cart=[];
+function addCart(id){
+  const g=GAMES.find(x=>x.id===id);
+  const ex=cart.find(x=>x.id===id);
+  if(ex) ex.qty++;
+  else cart.push({...g,qty:1});
+  updateCart();
+  openCart();
+  showToast(`✅ ${g.name} added to cart!`);
+}
+
+function removeCart(id){
+  cart=cart.filter(x=>x.id!==id);
+  updateCart();
+}
+
+function updateCart(){
+  const badge=document.getElementById('navBadge');
+  const body=document.getElementById('cartBody');
+  const foot=document.getElementById('cartFoot');
+  const total=document.getElementById('cartTotal');
+  const count=cart.reduce((a,c)=>a+c.qty,0);
+  badge.textContent=count;
+  if(!cart.length){
+    body.innerHTML='<div class="cart-empty-msg"><div class="ei">🎮</div><p>Cart is empty.<br>Pick some games!</p></div>';
+    foot.style.display='none';
+  } else {
+    body.innerHTML=cart.map(c=>{
+      const realImg=REAL_IMGS[c.id];
+      const emoji=getEmoji(c);
+      const thumbHtml=realImg
+        ?`<img src="${realImg}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='${emoji}'">`
+        :emoji;
+      return `<div class="c-item">
+        <div class="c-thumb">${thumbHtml}</div>
+        <div class="c-info"><div class="c-name">${c.name}</div><div class="c-price">₦${c.price.toLocaleString()} × ${c.qty}</div></div>
+        <button class="c-rm" onclick="removeCart(${c.id})">✕</button>
+      </div>`;
+    }).join('');
+    foot.style.display='block';
+    total.textContent='₦'+cart.reduce((a,c)=>a+c.price*c.qty,0).toLocaleString();
+  }
+}
+
+function openCart(){document.getElementById('cartDrawer').classList.add('open');document.getElementById('overlay').classList.add('show');}
+function closeCart(){document.getElementById('cartDrawer').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+
+function checkout(){
+  if(!cart.length) return;
+  const items=cart.map(c=>`${c.name} (₦${c.price.toLocaleString()})`).join(', ');
+  const total=cart.reduce((a,c)=>a+c.price*c.qty,0);
+  const msg=`Hello MJ PlayHub! I want to order:\n${items}\n\nTotal: ₦${total.toLocaleString()}\n\nPlatform: [Android/PC/PSP - please fill in]\nPayment: OPay 7073881768 (Blessing Agezeh)`;
+  window.open(`https://wa.me/2347073881768?text=${encodeURIComponent(msg)}`,'_blank');
+}
+
+function subscribeNL(){showToast('✅ Subscribed! Check your email.');}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// COUNTDOWN
+function tick(){
+  const now=new Date(),sun=new Date();
+  sun.setDate(now.getDate()+(7-now.getDay())%7||7);sun.setHours(23,59,59,0);
+  const d=sun-now;if(d<=0)return;
+  const h=Math.floor(d/3600000),m=Math.floor((d%3600000)/60000),s=Math.floor((d%60000)/1000);
+  document.getElementById('cd-h').textContent=String(h).padStart(2,'0');
+  document.getElementById('cd-m').textContent=String(m).padStart(2,'0');
+  document.getElementById('cd-s').textContent=String(s).padStart(2,'0');
+}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
